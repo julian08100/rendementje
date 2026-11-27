@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account verwijderen – Rendementje</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#fafaf7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --accent:#16a34a; --danger:#c62828; --border:#e5e5ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --card:#1c1c1e; --text:#f5f5f7; --muted:#a1a1a6; --border:#2c2c2e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:40px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 8px; }
+  h2 { font-size:18px; margin:28px 0 8px; }
+  p, li { color:var(--text); }
+  .muted { color:var(--muted); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin:20px 0; }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:12px 18px; cursor:pointer; width:100%; }
+  .primary { background:var(--accent); color:#fff; }
+  .danger { background:var(--danger); color:#fff; }
+  .ghost { background:transparent; color:var(--muted); border:1px solid var(--border); margin-top:8px; }
+  button:disabled { opacity:.5; cursor:default; }
+  #status { margin-top:12px; font-size:14px; }
+  .ok { color:#2e7d32; } .err { color:var(--danger); }
+  .hidden { display:none; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Account verwijderen</h1>
+  <p>Verwijder je <strong>Rendementje</strong>-account en de bijbehorende gegevens direct en automatisch. <span class="muted">(Delete your Rendementje account and its data instantly.)</span></p>
+
+  <div class="card">
+    <div id="step-login">
+      <p><strong>Stap 1.</strong> Log in met het Google-account dat je in de app gebruikt.</p>
+      <button class="primary" id="login">Inloggen met Google</button>
+    </div>
+    <div id="step-confirm" class="hidden">
+      <p><strong>Stap 2.</strong> Ingelogd als <strong id="who"></strong>.</p>
+      <p>Dit wordt definitief verwijderd:</p>
+      <ul><li>je inlogaccount (naam, e-mailadres, gebruikers-ID)</li><li>je gesynchroniseerde leervoortgang (XP, streaks, onderwerpen, prestaties)</li></ul>
+      <button class="danger" id="delete">Account en gegevens definitief verwijderen</button>
+      <button class="ghost" id="cancel">Annuleren en uitloggen</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <h2>Ingelogd met Apple (iPhone)?</h2>
+  <p>Verwijder je account dan in de app zelf: <em>Instellingen → Uitloggen → Account verwijderen</em>. Lukt dat niet, mail dan naar <a href="mailto:j.de.haas@digitalcc.nl?subject=Account%20verwijderen%20Rendementje">j.de.haas@digitalcc.nl</a> met als onderwerp "Account verwijderen"; we verwijderen het binnen 30 dagen.</p>
+
+  <h2>Wat blijft er bewaard?</h2>
+  <p>Er blijft geen persoonlijke leervoortgang bewaard. Anonieme crash- en gebruiksstatistieken (zonder naam of e-mail) worden gewist volgens de bewaartermijnen in het privacybeleid. Meer informatie in het <a href="/privacy.html">privacybeleid</a>.</p>
+  <p class="muted">Delete in the app: Settings → Sign out → Delete account. Or sign in above to delete your account and data right away.</p>
+</main>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const app = initializeApp({ apiKey: "AIzaSyBGkHhWdjLzUhU3ONho6Xf1k0nKB6SA5uk", authDomain: "rendementje.firebaseapp.com", projectId: "rendementje", appId: "1:765982582714:web:79c909ceadcc480e215f83" });
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const $ = (id) => document.getElementById(id);
+  const status = (msg, cls) => { $("status").textContent = msg; $("status").className = cls || ""; };
+
+  $("login").onclick = async () => {
+    status("");
+    try {
+      const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
+      $("who").textContent = user.email || user.displayName || user.uid;
+      $("step-login").classList.add("hidden");
+      $("step-confirm").classList.remove("hidden");
+    } catch (e) {
+      if (e.code !== "auth/popup-closed-by-user") status("Inloggen mislukt: " + (e.message || e), "err");
+    }
+  };
+
+  $("cancel").onclick = async () => {
+    await signOut(auth);
+    $("step-confirm").classList.add("hidden");
+    $("step-login").classList.remove("hidden");
+    status("");
+  };
+
+  $("delete").onclick = async () => {
+    if (!confirm("Weet je het zeker? Dit kan niet ongedaan worden gemaakt.")) return;
+    $("delete").disabled = true; $("cancel").disabled = true;
+    const user = auth.currentUser;
+    status("Bezig met verwijderen…");
+    try {
+      await deleteDoc(doc(db, "users", user.uid));
+      await deleteUser(user);
+      $("step-confirm").classList.add("hidden");
+      status("Je account en gegevens zijn verwijderd.", "ok");
+    } catch (e) {
+      $("delete").disabled = false; $("cancel").disabled = false;
+      status("Verwijderen mislukt (" + (e.code || e.message || e) + "). Probeer het opnieuw of mail j.de.haas@digitalcc.nl.", "err");
+    }
+  };
+</script>
+</body>
+</html>
