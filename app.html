@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://query1.finance.yahoo.com https://query2.finance.yahoo.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
 <title>Rendementje — Portfolio App</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js" integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0" crossorigin="anonymous"></script>
 <style>
 :root{--g:#2ecc71}
 *{box-sizing:border-box}
@@ -635,30 +637,37 @@ function onTickerInput(q){
     try{
       const res=await fetchTickerSearch(q);
       if(!res.length){drop.innerHTML='<div style="padding:10px 14px;font-size:13px;color:#9ca3af">'+t('searchNoResults')+'</div>';return;}
-      drop.innerHTML=res.map(r=>`
-        <div class="srch-item" onmousedown="selectTicker('${esc(r.symbol)}','${esc(r.name)}','${r.currency||'EUR'}')">
-          <span class="type-badge type-${r.typeClass}">${r.type}</span>
-          <div style="flex:1;min-width:0">
-            <p style="font-weight:600;font-size:13px;color:#111;margin:0">${r.symbol}</p>
-            <p style="font-size:12px;color:#6b7280;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name}</p>
-          </div>
-          <span style="font-size:11px;color:#9ca3af;flex-shrink:0">${r.exchange}</span>
-        </div>`).join('');
+      drop.textContent='';
+      for(const r of res){
+        const item=el('div',{class:'srch-item'});
+        const typeCls=['stock','etf','crypto','other'].includes(r.typeClass)?r.typeClass:'other';
+        item.appendChild(el('span',{class:'type-badge type-'+typeCls},r.type));
+        const mid=el('div',{style:'flex:1;min-width:0'});
+        mid.appendChild(el('p',{style:'font-weight:600;font-size:13px;color:#111;margin:0'},r.symbol));
+        mid.appendChild(el('p',{style:'font-size:12px;color:#6b7280;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},r.name));
+        item.appendChild(mid);
+        item.appendChild(el('span',{style:'font-size:11px;color:#9ca3af;flex-shrink:0'},r.exchange));
+        item.addEventListener('mousedown',()=>selectTicker(r.symbol,r.name,r.currency||'EUR'));
+        drop.appendChild(item);
+      }
     }catch{drop.innerHTML='<div style="padding:10px 14px;font-size:13px;color:#9ca3af">'+t('searchError')+'</div>';}
   },380);
 }
 
 function hideDrop(){document.getElementById('tf-drop').style.display='none';}
 
-function esc(s){return(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+// HTML-escape for any user/CSV/network/storage string placed in an innerHTML template.
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// Create an element with attributes and (text-only) content.
+function el(tag,attrs,text){const e=document.createElement(tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=String(text);return e;}
 
+// Direct fetch only (no third-party CORS proxy). Yahoo may block this via CORS;
+// callers catch the error and fall back to their error message / manual entry.
 async function yFetch(url){
-  const proxies=['',`https://corsproxy.io/?${encodeURIComponent(url)}`];
-  proxies[0]=url;
-  for(const u of proxies){
-    try{const r=await fetch(u,{signal:AbortSignal.timeout(5000)});if(r.ok)return await r.json();}catch{}
-  }
-  throw new Error('network');
+  let r;
+  try{r=await fetch(url,{signal:AbortSignal.timeout(5000)});}catch{throw new Error('network');}
+  if(!r.ok)throw new Error('network');
+  return await r.json();
 }
 
 async function fetchTickerSearch(q){
@@ -763,19 +772,24 @@ function renderPortfolio(){
 
   const enterLabel=tl('Prijs invoeren','Enter price','Preis eingeben');
   const tipLabel=tl('Tip: klik op "Prijzen ophalen" voor live koersen','Tip: click "Fetch Prices" for live prices','Tipp: auf "Preise abrufen" klicken für Live-Kurse');
-  document.getElementById('pf-holdings').innerHTML=rows.map(r=>`
+  const holdEl=document.getElementById('pf-holdings');
+  holdEl.innerHTML=rows.map((r,i)=>`
     <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f9fafb">
       <div style="flex:1;min-width:0">
-        <p style="font-weight:600;color:#111;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name}</p>
-        <p style="font-size:12px;color:#9ca3af;margin:2px 0 0">${r.symbol} · ${num(r.qty)} st</p>
+        <p style="font-weight:600;color:#111;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</p>
+        <p style="font-size:12px;color:#9ca3af;margin:2px 0 0">${esc(r.symbol)} · ${num(r.qty)} st</p>
       </div>
       <div style="text-align:right;margin-left:12px;flex-shrink:0">
         ${r.value!=null
           ?`<p style="font-weight:600;color:#111;margin:0">${eur(r.value)}</p><p style="font-size:12px;margin:2px 0 0;color:${r.gl>=0?'var(--g)':'#ef4444'}">${pct(r.glPct)}</p>`
-          :`<button class="btn btn-w btn-sm" onclick="openPriceModal('${r.symbol}','${r.currency}')">${enterLabel}</button>`}
+          :`<button class="btn btn-w btn-sm" data-idx="${i}">${esc(enterLabel)}</button>`}
       </div>
     </div>
-  `).join('')+`<p style="font-size:11px;color:#d1d5db;margin:10px 0 0;text-align:right">${tipLabel}</p>`;
+  `).join('')+`<p style="font-size:11px;color:#d1d5db;margin:10px 0 0;text-align:right">${esc(tipLabel)}</p>`;
+  holdEl.querySelectorAll('button[data-idx]').forEach(b=>{
+    const r=rows[+b.dataset.idx];
+    b.addEventListener('click',()=>openPriceModal(r.symbol,r.currency));
+  });
 
   // Sharpe ratio
   const withGainPct=rows.filter(r=>r.glPct!=null);
@@ -882,25 +896,32 @@ function renderTransactions(){
   const tagClass={buy:'tag-buy',sell:'tag-sell',dividend:'tag-div'};
   const delLbl=tl('Verwijderen','Delete','Löschen');
 
-  document.getElementById('txn-list').innerHTML=Object.entries(grouped).map(([month,ts])=>`
+  const listEl=document.getElementById('txn-list');
+  listEl.innerHTML=Object.entries(grouped).map(([month,ts])=>`
     <div class="card">
-      <p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px">${month}</p>
+      <p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px">${esc(month)}</p>
       ${ts.map(t2=>`
         <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f9fafb">
-          <span class="tag ${tagClass[t2.type]}">${typeLabel[t2.type]}</span>
+          <span class="tag ${tagClass[t2.type]||''}">${esc(typeLabel[t2.type]??t2.type)}</span>
           <div style="flex:1;min-width:0">
-            <p style="font-weight:500;color:#111;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px">${t2.name}</p>
-            <p style="font-size:11px;color:#9ca3af;margin:2px 0 0">${num(t2.qty)} @ ${t2.price} ${t2.currency}</p>
+            <p style="font-weight:500;color:#111;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px">${esc(t2.name)}</p>
+            <p style="font-size:11px;color:#9ca3af;margin:2px 0 0">${num(t2.qty)} @ ${esc(t2.price)} ${esc(t2.currency)}</p>
           </div>
           <div style="text-align:right;flex-shrink:0">
             <p style="font-weight:600;color:#111;margin:0;font-size:14px">${eur(t2.totalEUR||t2.qty*t2.price)}</p>
-            <p style="font-size:11px;color:#9ca3af;margin:2px 0 0">${new Date(t2.date).toLocaleDateString(locale,{day:'numeric',month:'short'})}</p>
+            <p style="font-size:11px;color:#9ca3af;margin:2px 0 0">${esc(new Date(t2.date).toLocaleDateString(locale,{day:'numeric',month:'short'}))}</p>
           </div>
-          <button onclick="deleteTxn('${t2.id}')" style="background:none;border:none;color:#d1d5db;cursor:pointer;font-size:16px;padding:4px;flex-shrink:0" title="${delLbl}">×</button>
+          <button data-del="1" style="background:none;border:none;color:#d1d5db;cursor:pointer;font-size:16px;padding:4px;flex-shrink:0" title="${esc(delLbl)}">×</button>
         </div>
       `).join('')}
     </div>
   `).join('');
+  // Buttons appear in the same order as the flattened grouped transactions.
+  const flat=Object.values(grouped).flat();
+  listEl.querySelectorAll('button[data-del]').forEach((b,i)=>{
+    const id=flat[i].id;
+    b.addEventListener('click',()=>deleteTxn(id));
+  });
 }
 
 function openTxnModal(){
@@ -1004,12 +1025,16 @@ function importDEGIRO(ev){
       const unres=isins.filter(i=>!resolved[i]);
       if(unres.length>0){
         pendingImport={txns,resolved,unresolved:Object.fromEntries(unres.map(i=>[i,txns.find(t2=>t2.isin===i)?.product||i]))};
-        document.getElementById('isin-list').innerHTML=unres.map(isin=>`
-          <div style="margin-bottom:12px">
-            <p style="font-weight:500;font-size:13px;color:#111;margin:0 0 2px">${pendingImport.unresolved[isin]}</p>
-            <p style="font-size:11px;color:#9ca3af;margin:0 0 6px">${isin}</p>
-            <input type="text" id="ir_${isin}" placeholder="${tl('Ticker (bijv. VWRL.AS) — leeg = ISIN gebruiken','Ticker (e.g. VWRL.AS) — leave blank to use ISIN','Ticker (z.B. VWRL.AS) — leer lassen für ISIN')}" style="font-size:13px">
-          </div>`).join('');
+        const isinList=document.getElementById('isin-list');
+        isinList.textContent='';
+        const ph=tl('Ticker (bijv. VWRL.AS) — leeg = ISIN gebruiken','Ticker (e.g. VWRL.AS) — leave blank to use ISIN','Ticker (z.B. VWRL.AS) — leer lassen für ISIN');
+        for(const isin of unres){
+          const row=el('div',{style:'margin-bottom:12px'});
+          row.appendChild(el('p',{style:'font-weight:500;font-size:13px;color:#111;margin:0 0 2px'},pendingImport.unresolved[isin]));
+          row.appendChild(el('p',{style:'font-size:11px;color:#9ca3af;margin:0 0 6px'},isin));
+          row.appendChild(el('input',{type:'text',id:'ir_'+isin,placeholder:ph,style:'font-size:13px'}));
+          isinList.appendChild(row);
+        }
         document.getElementById('isin-modal').style.display='flex';
       }else{
         completeImport(txns,resolved);
@@ -1073,7 +1098,9 @@ function parseDEGIROcsv(text){
     const currency=f[8]||'EUR';
     const totalEUR=dutchNum(f[15])||0;
     const txCosts=Math.abs(dutchNum(f[14])||0);
-    results.push({date,product:f[2],isin:f[3],quantity:qty,pricePerUnit:Math.abs(price),currency,totalEUR,transactionCosts:txCosts});
+    const isin=(f[3]||'').trim().toUpperCase();
+    if(!/^[A-Z0-9]{12}$/.test(isin))continue; // drop rows with an invalid ISIN
+    results.push({date,product:f[2],isin,quantity:qty,pricePerUnit:Math.abs(price),currency,totalEUR,transactionCosts:txCosts});
   }
   if(!results.length)throw new Error(tl('Geen transacties gevonden','No transactions found','Keine Transaktionen gefunden'));
   return results;
@@ -1102,7 +1129,7 @@ function setEntity(type){
 }
 
 function renderTax(){
-  const yr=S.settings.taxYear;
+  const yr=parseInt(S.settings.taxYear,10)||2025; // numeric only: used in HTML templates below
   document.getElementById('taxYear').value=yr;
   const jan1=new Date(yr,0,1),dec31=new Date(yr,11,31);
   const isCurYr=yr===new Date().getFullYear();
@@ -1302,13 +1329,14 @@ function renderDebt(){
   const paidLbl=tl('afgelost','paid off','abbezahlt');
   const payLessLbl=tl('Betaling < rente','Payment < interest','Zahlung < Zinsen');
 
-  document.getElementById('debt-list').innerHTML=S.debts.map(d=>{
+  const debtEl=document.getElementById('debt-list');
+  debtEl.innerHTML=S.debts.map((d,i)=>{
     const mr=monthsRem(d);
     const paidPct=(d.totalAmount>0?((d.totalAmount-d.remainingBalance)/d.totalAmount)*100:0).toFixed(1);
     const y=Math.floor(mr/12),m=mr%12;
-    return`<div class="card" style="cursor:pointer" onclick="openDebtModal('${d.id}')">
+    return`<div class="card" style="cursor:pointer" data-idx="${i}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
-        <div><p style="font-weight:600;color:#111;margin:0">${d.name}</p><p style="font-size:12px;color:#9ca3af;margin:2px 0 0">${dtl[d.debtType]||d.debtType}</p></div>
+        <div><p style="font-weight:600;color:#111;margin:0">${esc(d.name)}</p><p style="font-size:12px;color:#9ca3af;margin:2px 0 0">${esc(dtl[d.debtType]||d.debtType)}</p></div>
         <p style="font-weight:700;color:#111;margin:0;font-size:16px">${eur(d.remainingBalance)}</p>
       </div>
       <progress value="${paidPct}" max="100" class="${parseFloat(paidPct)>50?'':'orange'}"></progress>
@@ -1319,6 +1347,10 @@ function renderDebt(){
       <p style="font-size:12px;color:#9ca3af;margin:4px 0 0">${mr>0?`${y>0?y+tl('j ','y ','J. '):''}${m}${tl('m','m','M.')} ${remLbl} · ${eur(d.remainingBalance*d.annualInterestRate/100)}/${tl('jaar','yr','Jahr')}`:mr===-1?`<span style="color:#ef4444">${payLessLbl}</span>`:`<span style="color:var(--g)">${tl('Afgelost!','Paid off!','Abbezahlt!')}</span>`}</p>
     </div>`;
   }).join('');
+  debtEl.querySelectorAll('.card[data-idx]').forEach(c=>{
+    const id=S.debts[+c.dataset.idx].id;
+    c.addEventListener('click',()=>openDebtModal(id));
+  });
 }
 
 function monthsRem(d){

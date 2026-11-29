@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://t.contentsquare.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.contentsquare.net; connect-src 'self' https://*.contentsquare.net; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rendementje — Terms of Service</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/tailwind.css">
     <style>
         :root { --brand-green: #16a34a; }
         .text-brand { color: var(--brand-green); }
@@ -29,7 +30,7 @@
             <img src="AppIcon.png" alt="Logo" class="w-9 h-9 rounded-xl shadow-sm">
             <span class="text-xl font-bold tracking-tight text-gray-900">Rendementje</span>
         </a>
-        <button onclick="toggleLanguage()" class="text-sm font-medium border border-gray-200 px-4 py-2 rounded-full hover:bg-gray-50 transition shadow-sm text-gray-600">
+        <button type="button" id="lang-toggle" class="text-sm font-medium border border-gray-200 px-4 py-2 rounded-full hover:bg-gray-50 transition shadow-sm text-gray-600">
             <span class="nl inline">🇳🇱 Nederlands</span>
             <span class="en inline">🇬🇧 English</span>
         </button>
@@ -298,22 +299,13 @@
                 <a href="terms.html" class="text-gray-400 hover:text-brand transition underline underline-offset-4 decoration-gray-200">
                     <span class="en">Terms of Service</span><span class="nl">Voorwaarden</span>
                 </a>
+                <a href="privacy.html#website" class="cookie-settings text-gray-400 hover:text-brand transition underline underline-offset-4 decoration-gray-200">
+                    <span class="en">Cookie settings</span><span class="nl">Cookie-instellingen</span>
+                </a>
             </div>
         </div>
     </footer>
 
-    <script>
-        function toggleLanguage() {
-            document.body.classList.toggle('show-dutch');
-            localStorage.setItem('preferredLang', document.body.classList.contains('show-dutch') ? 'nl' : 'en');
-        }
-        (function() {
-            var saved = localStorage.getItem('preferredLang');
-            var browser = navigator.language || navigator.userLanguage;
-            if (saved === 'nl' || (!saved && browser.startsWith('nl'))) {
-                document.body.classList.add('show-dutch');
-            }
-        })();
-    </script>
+    <script src="js/site.js"></script>
 </body>
 </html>

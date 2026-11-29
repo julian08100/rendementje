@@ -1,0 +1,13 @@
+/* Source for css/tailwind.css — rebuild with tools/build-css.sh after changing classes. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+#consent-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 9999; max-width: 640px; margin: 0 auto;
+  background: #111827; color: #f9fafb; border-radius: 16px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  font-size: 14px; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+#consent-banner p { flex: 1 1 260px; margin: 0; }
+#consent-banner a { color: #2ecc71; font-weight: 600; text-decoration: underline; }
+#consent-banner .consent-buttons { display: flex; gap: 8px; }
+#consent-banner button { font: inherit; font-weight: 600; border-radius: 10px; padding: 8px 16px; cursor: pointer; border: 1px solid #4b5563; background: #1f2937; color: #f9fafb; }
+#consent-banner #consent-accept { background: #2ecc71; border-color: #2ecc71; color: #0b2e1a; }

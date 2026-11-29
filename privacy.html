@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://t.contentsquare.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.contentsquare.net; connect-src 'self' https://*.contentsquare.net; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rendementje — Privacy Policy</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/tailwind.css">
     <style>
         :root { --brand-green: #16a34a; }
         .text-brand { color: var(--brand-green); }
@@ -29,7 +30,7 @@
             <img src="AppIcon.png" alt="Logo" class="w-9 h-9 rounded-xl shadow-sm">
             <span class="text-xl font-bold tracking-tight text-gray-900">Rendementje</span>
         </a>
-        <button onclick="toggleLanguage()" class="text-sm font-medium border border-gray-200 px-4 py-2 rounded-full hover:bg-gray-50 transition shadow-sm text-gray-600">
+        <button type="button" id="lang-toggle" class="text-sm font-medium border border-gray-200 px-4 py-2 rounded-full hover:bg-gray-50 transition shadow-sm text-gray-600">
             <span class="nl inline">🇳🇱 Nederlands</span>
             <span class="en inline">🇬🇧 English</span>
         </button>
@@ -42,8 +43,8 @@
             <span class="nl">Privacybeleid</span>
         </h1>
         <p class="text-gray-500 text-sm mb-3">
-            <span class="en">Last updated: May 3, 2026</span>
-            <span class="nl">Laatst bijgewerkt: 3 mei 2026</span>
+            <span class="en">Last updated: November 29, 2026</span>
+            <span class="nl">Laatst bijgewerkt: 29 november 2026</span>
         </p>
         <p class="text-gray-500 text-sm mb-10">
             <span class="en">This policy covers the Rendementje iOS app and the rendementje.nl website.</span>
@@ -57,8 +58,8 @@
                 <span class="nl">De korte versie</span>
             </p>
             <p class="text-green-800 text-sm leading-relaxed">
-                <span class="en">Rendementje is an investment education app. Your learning progress is stored on your device and optionally synced to the cloud via Firebase Firestore when you sign in with Apple. The app uses Firebase Analytics and Crashlytics (Google services, US-based) to improve app quality. Firebase App Check is used to verify that only the genuine app can access our backend. Push notifications are sent via Firebase Cloud Messaging if you grant permission. The rendementje.nl website uses Contentsquare for session analytics. We are transparent about all of this below.</span>
-                <span class="nl">Rendementje is een educatieve beleggingsapp. Je leervoortgang wordt opgeslagen op je apparaat en optioneel gesynchroniseerd naar de cloud via Firebase Firestore als je inlogt met Apple. De app gebruikt Firebase Analytics en Crashlytics (Google-diensten, gebaseerd in de VS) om de app te verbeteren. Firebase App Check wordt gebruikt om te verifiëren dat alleen de echte app toegang heeft tot onze backend. Pushmeldingen worden via Firebase Cloud Messaging verstuurd als je toestemming geeft. De website rendementje.nl gebruikt Contentsquare voor sessie-analyses. We zijn hierover transparant in onderstaand beleid.</span>
+                <span class="en">Rendementje is an investment education app. Your learning progress is stored on your device and optionally synced to the cloud via Firebase Firestore when you sign in with Apple. The app uses Firebase Analytics and Crashlytics (Google services, US-based) to improve app quality. Firebase App Check is used to verify that only the genuine app can access our backend. Push notifications are sent via Firebase Cloud Messaging if you grant permission. The rendementje.nl website uses Contentsquare for session analytics, only if you consent in the cookie banner. We are transparent about all of this below.</span>
+                <span class="nl">Rendementje is een educatieve beleggingsapp. Je leervoortgang wordt opgeslagen op je apparaat en optioneel gesynchroniseerd naar de cloud via Firebase Firestore als je inlogt met Apple. De app gebruikt Firebase Analytics en Crashlytics (Google-diensten, gebaseerd in de VS) om de app te verbeteren. Firebase App Check wordt gebruikt om te verifiëren dat alleen de echte app toegang heeft tot onze backend. Pushmeldingen worden via Firebase Cloud Messaging verstuurd als je toestemming geeft. De website rendementje.nl gebruikt Contentsquare voor sessie-analyses, alleen als je daarvoor toestemming geeft in de cookiemelding. We zijn hierover transparant in onderstaand beleid.</span>
             </p>
         </div>
 
@@ -247,22 +248,22 @@
         </section>
 
         <!-- SECTION 9: WEBSITE / CONTENTSQUARE -->
-        <section class="mb-10">
+        <section class="mb-10" id="website">
             <h2 class="text-2xl font-bold text-gray-900 mb-4">
                 <span class="en">9. rendementje.nl website — Contentsquare</span>
                 <span class="nl">9. Website rendementje.nl — Contentsquare</span>
             </h2>
             <p class="text-gray-600 leading-relaxed mb-4">
-                <span class="en">The rendementje.nl marketing website uses <strong>Contentsquare</strong>, a web analytics service that collects session data including page scrolling behaviour, click patterns, and mouse movements to produce aggregate heatmaps and usage reports. Contentsquare may process your IP address, browser type, and session duration.</span>
-                <span class="nl">De marketingwebsite rendementje.nl maakt gebruik van <strong>Contentsquare</strong>, een webanalysedienst die sessiegegevens verzamelt, waaronder scrollgedrag, klikpatronen en muisbewegingen, om geaggregeerde heatmaps en gebruiksrapporten te maken. Contentsquare kan je IP-adres, browsertype en sessieduur verwerken.</span>
+                <span class="en">The rendementje.nl marketing website uses <strong>Contentsquare</strong>, a web analytics service that collects session data including page scrolling behaviour, click patterns, and mouse movements to produce aggregate heatmaps and usage reports. Contentsquare may process your IP address, browser type, and session duration, and can record sessions (session replay). Contentsquare only loads after you click "Accept" in the cookie banner; if you decline or make no choice, it is not loaded at all. Your choice is stored in your browser (localStorage) and can be changed at any time via "Cookie settings" at the bottom of every page.</span>
+                <span class="nl">De marketingwebsite rendementje.nl maakt gebruik van <strong>Contentsquare</strong>, een webanalysedienst die sessiegegevens verzamelt, waaronder scrollgedrag, klikpatronen en muisbewegingen, om geaggregeerde heatmaps en gebruiksrapporten te maken. Contentsquare kan je IP-adres, browsertype en sessieduur verwerken en sessies opnemen (sessie-opname). Contentsquare wordt pas geladen nadat je in de cookiemelding op "Accepteren" klikt; weiger je of maak je geen keuze, dan wordt het helemaal niet geladen. Je keuze wordt in je browser bewaard (localStorage) en is altijd te wijzigen via "Cookie-instellingen" onderaan elke pagina.</span>
             </p>
             <p class="text-gray-600 leading-relaxed mb-3">
                 <span class="en">Contentsquare is a French company operating under EU data protection rules and subject to a Data Processing Agreement. Session data collected on rendementje.nl is not linked to your in-app account or learning progress.</span>
                 <span class="nl">Contentsquare is een Frans bedrijf dat opereert onder de Europese privacyregels en gebonden is aan een verwerkersovereenkomst. Sessiegegevens die op rendementje.nl worden verzameld, zijn niet gekoppeld aan je in-app-account of leervoortgang.</span>
             </p>
             <p class="text-gray-600 leading-relaxed">
-                <span class="en"><strong>Legal basis:</strong> Art. 6(1)(f) GDPR — legitimate interest in understanding how visitors use the website to improve it. <strong>Opt-out:</strong> You can opt out of Contentsquare data collection at <a href="https://privacy.contentsquare.com/opt-out" target="_blank" rel="noopener" class="text-brand underline">privacy.contentsquare.com/opt-out</a>.</span>
-                <span class="nl"><strong>Rechtsgrond:</strong> Art. 6(1)(f) AVG — gerechtvaardigd belang bij het begrijpen hoe bezoekers de website gebruiken om deze te verbeteren. <strong>Opt-out:</strong> Je kunt je afmelden voor gegevensverzameling door Contentsquare via <a href="https://privacy.contentsquare.com/opt-out" target="_blank" rel="noopener" class="text-brand underline">privacy.contentsquare.com/opt-out</a>.</span>
+                <span class="en"><strong>Legal basis:</strong> Art. 6(1)(a) GDPR — your consent, which you can withdraw at any time via "Cookie settings" (withdrawal does not affect processing before it). You can also opt out of Contentsquare data collection at <a href="https://privacy.contentsquare.com/opt-out" target="_blank" rel="noopener" class="text-brand underline">privacy.contentsquare.com/opt-out</a>.</span>
+                <span class="nl"><strong>Rechtsgrond:</strong> Art. 6(1)(a) AVG — jouw toestemming, die je altijd kunt intrekken via "Cookie-instellingen" (intrekken heeft geen gevolgen voor verwerking daarvoor). Je kunt je ook afmelden voor gegevensverzameling door Contentsquare via <a href="https://privacy.contentsquare.com/opt-out" target="_blank" rel="noopener" class="text-brand underline">privacy.contentsquare.com/opt-out</a>.</span>
             </p>
         </section>
 
@@ -450,22 +451,13 @@
                 <a href="terms.html" class="text-gray-400 hover:text-brand transition underline underline-offset-4 decoration-gray-200">
                     <span class="en">Terms of Service</span><span class="nl">Voorwaarden</span>
                 </a>
+                <a href="privacy.html#website" class="cookie-settings text-gray-400 hover:text-brand transition underline underline-offset-4 decoration-gray-200">
+                    <span class="en">Cookie settings</span><span class="nl">Cookie-instellingen</span>
+                </a>
             </div>
         </div>
     </footer>
 
-    <script>
-        function toggleLanguage() {
-            document.body.classList.toggle('show-dutch');
-            localStorage.setItem('preferredLang', document.body.classList.contains('show-dutch') ? 'nl' : 'en');
-        }
-        (function() {
-            var saved = localStorage.getItem('preferredLang');
-            var browser = navigator.language || navigator.userLanguage;
-            if (saved === 'nl' || (!saved && browser.startsWith('nl'))) {
-                document.body.classList.add('show-dutch');
-            }
-        })();
-    </script>
+    <script src="js/site.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Account verwijderen – Rendementje</title>
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.gstatic.com https://www.google.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com https://firebaseinstallations.googleapis.com; frame-src https://rendementje.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'none'; form-action 'self'">
 <style>
   :root { --bg:#fafaf7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --accent:#16a34a; --danger:#c62828; --border:#e5e5ea; }
   @media (prefers-color-scheme: dark) { :root { --bg:#111; --card:#1c1c1e; --text:#f5f5f7; --muted:#a1a1a6; --border:#2c2c2e; } }
@@ -54,51 +55,6 @@
   <p>Er blijft geen persoonlijke leervoortgang bewaard. Anonieme crash- en gebruiksstatistieken (zonder naam of e-mail) worden gewist volgens de bewaartermijnen in het privacybeleid. Meer informatie in het <a href="/privacy.html">privacybeleid</a>.</p>
   <p class="muted">Delete in the app: Settings → Sign out → Delete account. Or sign in above to delete your account and data right away.</p>
 </main>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const app = initializeApp({ apiKey: "AIzaSyBGkHhWdjLzUhU3ONho6Xf1k0nKB6SA5uk", authDomain: "rendementje.firebaseapp.com", projectId: "rendementje", appId: "1:765982582714:web:79c909ceadcc480e215f83" });
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const $ = (id) => document.getElementById(id);
-  const status = (msg, cls) => { $("status").textContent = msg; $("status").className = cls || ""; };
-
-  $("login").onclick = async () => {
-    status("");
-    try {
-      const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
-      $("who").textContent = user.email || user.displayName || user.uid;
-      $("step-login").classList.add("hidden");
-      $("step-confirm").classList.remove("hidden");
-    } catch (e) {
-      if (e.code !== "auth/popup-closed-by-user") status("Inloggen mislukt: " + (e.message || e), "err");
-    }
-  };
-
-  $("cancel").onclick = async () => {
-    await signOut(auth);
-    $("step-confirm").classList.add("hidden");
-    $("step-login").classList.remove("hidden");
-    status("");
-  };
-
-  $("delete").onclick = async () => {
-    if (!confirm("Weet je het zeker? Dit kan niet ongedaan worden gemaakt.")) return;
-    $("delete").disabled = true; $("cancel").disabled = true;
-    const user = auth.currentUser;
-    status("Bezig met verwijderen…");
-    try {
-      await deleteDoc(doc(db, "users", user.uid));
-      await deleteUser(user);
-      $("step-confirm").classList.add("hidden");
-      status("Je account en gegevens zijn verwijderd.", "ok");
-    } catch (e) {
-      $("delete").disabled = false; $("cancel").disabled = false;
-      status("Verwijderen mislukt (" + (e.code || e.message || e) + "). Probeer het opnieuw of mail j.de.haas@digitalcc.nl.", "err");
-    }
-  };
-</script>
+<script type="module" src="/account-verwijderen.js"></script>
 </body>
 </html>
